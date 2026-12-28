@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Horloge">
+<meta name="theme-color" content="#000000">
+<title>Horloge</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;padding:0;background:#000;color:#fff;overflow:hidden}
+body{font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.clock{display:table;table-layout:fixed;width:100%;height:100%;text-align:center}
+.content{display:table-cell;vertical-align:middle;padding:3%;font-weight:700}
+.line{display:block;white-space:nowrap;line-height:1.04;margin:0 auto}
+#hour{font-size:28vw;letter-spacing:-.035em;color:#fff;margin-bottom:.13em}
+#day{font-size:12vw;color:#ffdf72;text-transform:uppercase}
+#date{font-size:10vw;color:#ffdf72;margin-top:.16em}
+#year{font-size:8vw;color:#fff;margin-top:.16em}
+</style>
+</head>
+<body>
+<main class="clock" aria-label="Horloge et date">
+  <div class="content" id="content">
+    <div class="line" id="hour">--:--</div>
+    <div class="line" id="day"></div>
+    <div class="line" id="date"></div>
+    <div class="line" id="year"></div>
+  </div>
+</main>
+<script>
+(function(){
+  var days=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  var months=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  var ids=['hour','day','date','year'];
+  var last='';
+  function el(id){return document.getElementById(id);}
+  function two(n){return n<10?'0'+n:String(n);}
+  function update(){
+    var d=new Date();
+    var values=[two(d.getHours())+':'+two(d.getMinutes()),days[d.getDay()],d.getDate()+' '+months[d.getMonth()],String(d.getFullYear())];
+    var key=values.join('|');
+    if(key!==last){
+      for(var i=0;i<ids.length;i++)el(ids[i]).textContent=values[i];
+      last=key;
+      fit();
+    }
+  }
+  function fit(){
+    var w=document.documentElement.clientWidth||window.innerWidth;
+    var h=document.documentElement.clientHeight||window.innerHeight;
+    if(!w||!h)return;
+    var maxW=w*.90, ratios=[.31,.14,.125,.095];
+    for(var i=0;i<ids.length;i++){
+      var item=el(ids[i]),size=Math.max(16,Math.floor(h*ratios[i]));
+      item.style.fontSize=size+'px';
+      var measured=item.scrollWidth;
+      var range=document.createRange();range.selectNodeContents(item);var rect=range.getBoundingClientRect();if(rect.width)measured=rect.width;
+      if(measured>maxW){size=Math.max(12,Math.floor(size*maxW/measured));item.style.fontSize=size+'px';}
+    }
+  }
+  update();
+  window.setInterval(update,1000);
+  window.addEventListener('resize',fit,false);
+  window.addEventListener('orientationchange',function(){setTimeout(fit,150);},false);
+  document.addEventListener('visibilitychange',function(){update();fit();},false);
+})();
+</script>
+</body>
+</html>
